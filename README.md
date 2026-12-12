@@ -2,7 +2,7 @@
 
 **A security architecture for an automotive manufacturer moving to a smart factory, and a runnable cyber range that puts it under attack.**
 
-[![Live demo](https://img.shields.io/badge/Live%20demo-recorded%20replay-f59e0b)](https://MrQuiet1.github.io/zero-trust-ot-cyber-range/)
+[![Live demo](https://mrquiet1.github.io/Zero-Trust-OT-Cyber-Range/)](https://MrQuiet1.github.io/zero-trust-ot-cyber-range/)
 [![Report](https://img.shields.io/badge/Report-PDF-1f3864)](docs/report/AutoMation_Security_Architecture_Report.pdf)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab)
 ![Tests](https://img.shields.io/badge/tests-25%20passing-22c55e)
