@@ -37,7 +37,7 @@ installs the dependencies and opens the dashboard at http://127.0.0.1:8000.
 
 ### macOS / Linux
 ```bash
-./start_mac_linux.sh
+bash start_mac_linux.sh
 ```
 
 ### Manual (any platform)
