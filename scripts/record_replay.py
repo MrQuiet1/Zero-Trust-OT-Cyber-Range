@@ -1,5 +1,6 @@
 """Record a real session of the cyber range (WebSocket stream + REST answers) for the offline replay.
-Usage: python record_replay.py OUTDIR   (server must be running on 127.0.0.1:8000, freshly reset)"""
+Usage: python record_replay.py OUTDIR   (server must be running on 127.0.0.1:8000, freshly reset)
+Writes index.js and segment_<ID>.js in the format docs/assets/replay.js loads; copy them to docs/replay/."""
 import asyncio, json, sys, time, os
 import httpx, websockets
 
@@ -57,12 +58,16 @@ async def main():
                 'initial_state': last_state or hello['state'],
                 'messages': [[round(t - seg['t0'], 3), m] for t, m in part],
                 'audit': seg['audit'], 'verify': seg['verify']}
-        fn = f"segment_{seg['id']}.json"
-        json.dump(data, open(f'{OUT}/{fn}', 'w'), separators=(',', ':'))
+        fn = f"segment_{seg['id']}.js"
+        with open(f'{OUT}/{fn}', 'w') as f:
+            f.write('(window.REPLAY_SEGMENTS=window.REPLAY_SEGMENTS||{})[' + json.dumps(seg['id']) + ']='
+                    + json.dumps(data, separators=(',', ':')) + ';\n')
         index.append({'id': seg['id'], 'file': fn, 'duration': round(seg['t1'] - seg['t0'], 1),
                       'status': seg.get('status', ''), 'messages': len(part)})
-    json.dump({'recorded': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(t0)), 'topology': hello['topology'],
-               'segments': index}, open(f'{OUT}/index.json', 'w'), indent=1)
+    idx = {'recorded': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime(t0)), 'topology': hello['topology'],
+           'segments': index, 'scenarios': scen}
+    with open(f'{OUT}/index.js', 'w') as f:
+        f.write('window.REPLAY_INDEX=' + json.dumps(idx, separators=(',', ':')) + ';\n')
     print('messages', len(msgs))
 
 
