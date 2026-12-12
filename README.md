@@ -2,12 +2,12 @@
 
 **A security architecture for an automotive manufacturer moving to a smart factory, and a runnable cyber range that puts it under attack.**
 
-[![Live demo](https://mrquiet1.github.io/Zero-Trust-OT-Cyber-Range/)](https://mrquiet1.github.io/Zero-Trust-OT-Cyber-Range/)
+[![Live demo](https://img.shields.io/badge/Live%20demo-recorded%20replay-f59e0b)](https://mrquiet1.github.io/Zero-Trust-OT-Cyber-Range/)
 [![Report](https://img.shields.io/badge/Report-PDF-1f3864)](docs/report/AutoMation_Security_Architecture_Report.pdf)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab)
 ![Tests](https://img.shields.io/badge/tests-25%20passing-22c55e)
 
-**Live demo:** https://MrQuiet1.github.io/zero-trust-ot-cyber-range/
+**Live demo:** https://mrquiet1.github.io/Zero-Trust-OT-Cyber-Range/
 — a recorded replay of a real session of the program, running in the browser with no server. Click **Run** on any of the 14 scenarios.
 
 ![Dashboard at rest](docs/screenshots/01_dashboard_overview.jpg)
@@ -173,7 +173,7 @@ suite and all 14 scenarios.
 Requirements: Python 3.10+ (tested on 3.11 and 3.13), any current browser, free ports 8000 and 15020–15026.
 
 ```bash
-# Windows: double-click start_windows.bat     macOS/Linux: ./start_mac_linux.sh
+# Windows: double-click start_windows.bat     macOS/Linux: bash start_mac_linux.sh
 python -m venv .venv
 source .venv/bin/activate            # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
