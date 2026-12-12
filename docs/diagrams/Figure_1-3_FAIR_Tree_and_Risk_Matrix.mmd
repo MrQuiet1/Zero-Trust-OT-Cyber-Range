@@ -1,0 +1,80 @@
+%% Figure 1.3 - FAIR risk quantification tree (scenarios FA and FB, USD millions, current state -> target architecture)
+%% and NIST SP 800-30 risk matrix with inherent (inh) and residual (res) positions of RR-01 to RR-13.
+%% Editable source of the figure in section 1.13. Open in Draw.io: Arrange > Insert > Mermaid.
+flowchart TB
+  classDef top fill:#1f3864,stroke:#1f3864,color:#ffffff,font-weight:bold
+  classDef chg fill:#ee6c4d,stroke:#b5462b,color:#ffffff
+  classDef same fill:#9cc3dc,stroke:#4a6f8a,color:#0b2533
+  classDef leaf fill:#e0f7fa,stroke:#4a6f8a,color:#0b2533
+  classDef crit fill:#c1121f,stroke:#7a0b13,color:#ffffff
+  classDef high fill:#ee6c4d,stroke:#b5462b,color:#ffffff
+  classDef med fill:#ffd166,stroke:#c9a227,color:#1a1a1a
+  classDef low fill:#a7c957,stroke:#6a8e23,color:#1a1a1a
+  classDef axis fill:#f4f4f4,stroke:#7f7f7f,color:#1a1a1a
+ 
+  subgraph FAIR["FAIR RISK QUANTIFICATION TREE - current state to target architecture, USD millions"]
+    RISK["RISK - Annualized Loss Expectancy<br/>FA ransomware halts assembly: 31.98 to 0.64<br/>FB design IP theft: 27.81 to 0.31"]
+    LEF["Loss Event Frequency per year<br/>FA: 0.467 to 0.042<br/>FB: 0.321 to 0.037"]
+    LM["Loss Magnitude per event<br/>FA: 68.54 to 15.20<br/>FB: 86.67 to 8.41"]
+    TEF["Threat Event Frequency per year<br/>FA: 1.75, FB: 3.50<br/>not changed by controls"]
+    VULN["Vulnerability<br/>FA: 26.7 pct to 2.4 pct<br/>FB: 9.2 pct to 1.1 pct"]
+    CF["Contact Frequency<br/>phishing, supplier and<br/>cloud identity attacks"]
+    POA["Probability of Action<br/>extortion and espionage motive"]
+    TCAP["Threat Capability<br/>ransomware affiliates,<br/>state-aligned actors"]
+    RS["Resistance Strength<br/>IDMZ no pass-through, OT forest,<br/>FIDO2, device-bound access,<br/>service perimeters"]
+    PL["Primary Loss<br/>FA: 58.62 to 14.01<br/>FB: 4.63 to 2.14"]
+    SL["Secondary Loss<br/>FA: 9.92 to 1.20<br/>FB: 82.03 to 6.27"]
+    PROD["Productivity<br/>FA: 11.5 to 2.6 lost days<br/>at 4.5 per day"]
+    RESP["Response<br/>FA: 5.33 to 1.92<br/>FB: 2.42 to 1.22"]
+    REPL["Replacement<br/>FA: 1.53 to 0.47<br/>FB: 0.68 to 0.31"]
+    SLEF["Secondary Loss Event Frequency<br/>FA: 60 pct to 30 pct<br/>FB: 40 pct to 10 pct"]
+    SLM["Secondary Loss Magnitude<br/>fines and judgments, competitive<br/>advantage, reputation<br/>FA: 16.53 to 3.98<br/>FB: 205.08 to 62.70"]
+    RISK --> LEF & LM
+    LEF --> TEF & VULN
+    TEF --> CF & POA
+    VULN --> TCAP & RS
+    LM --> PL & SL
+    PL --> PROD & RESP & REPL
+    SL --> SLEF & SLM
+  end
+ 
+  subgraph MATRIX["NIST SP 800-30 RISK MATRIX - impact increases to the right, likelihood increases upward - inh = inherent, res = residual"]
+    direction TB
+    subgraph VH["Likelihood VERY HIGH - more than once a year"]
+      direction LR
+      VH1["Medium"] ~~~ VH2["High"] ~~~ VH3["Critical"] ~~~ VH4["Critical"] ~~~ VH5["Critical"]
+    end
+    subgraph HI["Likelihood HIGH - once in 1 to 3 years"]
+      direction LR
+      HI1["Medium"] ~~~ HI2["High"] ~~~ HI3["High<br/>inh RR-02, RR-06"] ~~~ HI4["Critical<br/>inh RR-01"] ~~~ HI5["Critical"]
+    end
+    subgraph ME["Likelihood MEDIUM - once in 3 to 10 years"]
+      direction LR
+      ME1["Low"] ~~~ ME2["Medium<br/>res RR-07"] ~~~ ME3["High<br/>inh RR-07, RR-08,<br/>RR-09, RR-10, RR-13"] ~~~ ME4["Critical<br/>inh RR-03, RR-04, RR-11"] ~~~ ME5["Critical"]
+    end
+    subgraph LO["Likelihood LOW - once in 10 to 50 years"]
+      direction LR
+      LO1["Low"] ~~~ LO2["Medium<br/>res RR-08, RR-09, RR-10"] ~~~ LO3["Medium<br/>inh RR-12<br/>res RR-01, RR-02, RR-03,<br/>RR-04, RR-06, RR-11, RR-13"] ~~~ LO4["High"] ~~~ LO5["High<br/>inh RR-05"]
+    end
+    subgraph VL["Likelihood VERY LOW - less than once in 50 years"]
+      direction LR
+      VL1["Low"] ~~~ VL2["Low"] ~~~ VL3["Low<br/>res RR-12"] ~~~ VL4["Medium"] ~~~ VL5["Medium<br/>res RR-05"]
+    end
+    subgraph IMP["Impact"]
+      direction LR
+      IM1["LOW<br/>under USD 1M"] ~~~ IM2["MEDIUM<br/>USD 1-10M"] ~~~ IM3["HIGH<br/>USD 10-100M<br/>plant stop up to 5 days"] ~~~ IM4["VERY HIGH<br/>USD 100-500M<br/>plant stop over 5 days"] ~~~ IM5["CATASTROPHIC<br/>over USD 500M<br/>or fatality"]
+    end
+    VH ~~~ HI ~~~ ME ~~~ LO ~~~ VL ~~~ IMP
+  end
+ 
+  FAIR ==>|"FA and FB frequencies and magnitudes<br/>calibrate RR-01 and RR-06"| MATRIX
+ 
+  class RISK top
+  class LEF,LM,VULN,RS,PL,SL,SLEF,SLM chg
+  class TEF,CF,POA,TCAP same
+  class PROD,RESP,REPL leaf
+  class VH3,VH4,VH5,HI4,HI5,ME4,ME5 crit
+  class VH2,HI2,HI3,ME3,LO4,LO5 high
+  class VH1,HI1,ME2,LO2,LO3,VL4,VL5 med
+  class ME1,LO1,VL1,VL2,VL3 low
+  class IM1,IM2,IM3,IM4,IM5 axis

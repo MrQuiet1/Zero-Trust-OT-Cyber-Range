@@ -1,0 +1,90 @@
+%% Figure 1.1 - SABSA traceability: business objectives -> business drivers -> SABSA business attributes -> Zero Trust pillars
+%% Edges: BO->BD from the SABSA matrix (1.2.4); BD->BA as approved by the Lead Enterprise Security Architect (BD-7 added);
+%% BA->pillar solid = "primary attributes served" (table 1.3.4); dashed = supporting relationship.
+%% Open in Draw.io: Arrange > Insert > Mermaid.
+flowchart LR
+  classDef obj fill:#1f3864,stroke:#1f3864,color:#ffffff,font-weight:bold
+  classDef drv fill:#2e5597,stroke:#1f3864,color:#ffffff
+  classDef attr fill:#ddf4fb,stroke:#1f6f8b,color:#0b2533
+  classDef pil fill:#ee6c4d,stroke:#b5462b,color:#ffffff,font-weight:bold
+ 
+  subgraph L1["CONTEXTUAL: Business objectives"]
+    BO1["BO-1 IIoT platform for real-time<br/>monitoring and control"]
+    BO2["BO-2 IT/OT integration for<br/>data-driven decisions"]
+    BO3["BO-3 ML predictive<br/>maintenance"]
+    BO4["BO-4 Protect IP: processes<br/>and vehicle designs"]
+  end
+  subgraph L2["CONTEXTUAL: Business drivers"]
+    BD2["BD-2 Protect human life<br/>and physical plant"]
+    BD1["BD-1 Maximize uptime<br/>and OEE"]
+    BD3["BD-3 Real-time, data-<br/>driven decisions"]
+    BD4["BD-4 Reduce maintenance<br/>cost and downtime"]
+    BD7["BD-7 Safe use of cloud and<br/>third-party expertise"]
+    BD5["BD-5 Competitive advantage<br/>(processes and designs)"]
+    BD6["BD-6 Customer, regulator and<br/>certification confidence"]
+  end
+  subgraph L3["CONCEPTUAL: SABSA business attributes"]
+    BA09["BA-09 Segregated<br/>and Contained"]
+    BA01["BA-01 Safety-Critical<br/>Availability"]
+    BA05["BA-05 Deterministic<br/>Timeliness"]
+    BA07["BA-07 Resilient and<br/>Recoverable"]
+    BA08["BA-08 Model<br/>Trustworthiness"]
+    BA02["BA-02 Process and<br/>Telemetry Integrity"]
+    BA10["BA-10<br/>Monitored"]
+    BA03["BA-03 IP<br/>Confidentiality"]
+    BA04["BA-04 Zero Trust<br/>Access Control"]
+    BA06["BA-06<br/>Accountable"]
+    BA11["BA-11 Compliant<br/>and Assurable"]
+  end
+  subgraph L4["ZERO TRUST PILLARS"]
+    PNET["Networks"]
+    PAUT["Automation and<br/>Orchestration"]
+    PAPP["Applications and<br/>Workloads"]
+    PDEV["Devices"]
+    PVIS["Visibility and<br/>Analytics"]
+    PDAT["Data"]
+    PIDN["Identity"]
+    PGOV["Governance"]
+  end
+ 
+  BO1 --> BD1 & BD2 & BD3
+  BO2 --> BD3 & BD1 & BD6 & BD7
+  BO3 --> BD4 & BD1 & BD3
+  BO4 --> BD5 & BD6
+ 
+  BD2 --> BA09 & BA01
+  BD1 --> BA01 & BA05 & BA07
+  BD4 --> BA08 & BA02
+  BD3 --> BA02 & BA10
+  BD5 --> BA03 & BA04
+  BD6 --> BA06 & BA11
+  BD7 --> BA04 & BA06 & BA03
+ 
+  BA04 --> PIDN
+  BA06 --> PIDN
+  BA02 --> PDEV
+  BA10 --> PDEV
+  BA09 --> PNET
+  BA01 --> PNET
+  BA02 --> PAPP
+  BA08 --> PAPP
+  BA03 --> PDAT
+  BA10 --> PVIS
+  BA01 --> PAUT
+  BA07 --> PAUT
+  BA11 --> PGOV
+ 
+  BA05 -.-> PNET
+  BA07 -.-> PNET
+  BA04 -.-> PDEV
+  BA08 -.-> PDAT
+  BA06 -.-> PVIS
+ 
+  class BO1,BO2,BO3,BO4 obj
+  class BD1,BD2,BD3,BD4,BD5,BD6,BD7 drv
+  class BA01,BA02,BA03,BA04,BA05,BA06,BA07,BA08,BA09,BA10,BA11 attr
+  class PNET,PAUT,PAPP,PDEV,PVIS,PDAT,PIDN,PGOV pil
+  style L1 fill:#fffbe6,stroke:#c9b44c
+  style L2 fill:#fffbe6,stroke:#c9b44c
+  style L3 fill:#f4fbff,stroke:#7fb2c9
+  style L4 fill:#fff4ef,stroke:#e59a80

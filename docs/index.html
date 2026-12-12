@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero Trust IT/OT Cyber Range - recorded replay</title>
+<meta name="description" content="Recorded replay of a Zero Trust IT/OT cyber range for a smart factory: zones and conduits, Modbus/TCP deep-packet inspection, detections and continuous compliance.">
+<link rel="stylesheet" href="assets/styles.css">
+<style>
+.replay-bar { background: #3a2a06; color: #fde68a; border-bottom: 1px solid #a16207; font-size: 13px; padding: 7px 14px; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.replay-bar b { color: #fef3c7; } .replay-bar a { color: #fcd34d; } #replay-state { font-family: monospace; color: #fcd34d; }
+#replay-toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #e2e8f0; border: 1px solid #a16207; padding: 9px 14px; border-radius: 8px; font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 50; }
+#replay-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="replay-bar"><b>Recorded replay</b><span>This page replays a real session of the cyber range (all 14 scenarios, recorded on 12 December 2026). Click <b>Run</b> on a scenario to watch it. Nothing is executed here; operator controls are disabled.</span><span id="replay-state">loading…</span><a href="https://github.com/MrQuiet1/zero-trust-ot-cyber-range">Source code and how to run it live</a></div>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">AM</div>
+    <div>
+      <div class="title">AutoMation Inc. &middot; Zero Trust IT/OT Cyber Range</div>
+      <div class="subtitle">Scenario 2 &mdash; Purdue L0&ndash;L5 &middot; ISA/IEC 62443 zones &amp; conduits &middot; live enforcement, detection and continuous compliance</div>
+    </div>
+  </div>
+  <div class="status-strip">
+    <span class="pill" id="pill-conn">connecting&hellip;</span>
+    <span class="pill" id="pill-island">Island mode: off</span>
+    <span class="pill" id="pill-threat">Threat: normal</span>
+    <span class="pill" id="pill-cm">CM rules: &ndash;</span>
+    <span class="pill" id="pill-chain">Evidence chain: &ndash;</span>
+    <span class="pill mono" id="pill-clock">--:--:--</span>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- LEFT: attack & defence -->
+  <section class="col left">
+    <div class="panel">
+      <div class="panel-head"><h2>Attack &amp; defence scenarios</h2><span class="hint">real frames, real decisions</span></div>
+      <div id="scenario-list" class="scenario-list"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>Operator controls</h2></div>
+      <div class="controls">
+        <label>Cell firewall CFW-BIW
+          <select id="ctl-cfw"><option value="enforce">enforce (approved)</option><option value="monitor">monitor (rollout stage)</option></select>
+        </label>
+        <label>Threat level
+          <select id="ctl-threat"><option value="normal">normal</option><option value="elevated">elevated</option></select>
+        </label>
+        <div class="btn-row">
+          <button id="btn-island" class="btn warn">Declare island mode (PB-3)</button>
+          <button id="btn-baseline" class="btn">Restore baseline</button>
+          <button id="btn-reset" class="btn ghost">Full reset</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel grow">
+      <div class="panel-head"><h2>Human decisions</h2><span class="hint">Tier C approvals &middot; Tier D decisions</span></div>
+      <div id="tasks" class="tasks"><div class="empty">No open decisions</div></div>
+    </div>
+  </section>
+
+  <!-- CENTER: topology + streams -->
+  <section class="col center">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Live architecture &mdash; zones, conduits and enforcement</h2>
+        <div class="legend">
+          <span><i class="sw sl2"></i>SL 2</span><span><i class="sw sl3"></i>SL 3</span><span><i class="sw sl4"></i>SL 4</span>
+          <span><i class="dot ok"></i>allowed</span><span><i class="dot bad"></i>blocked</span>
+        </div>
+      </div>
+      <svg id="topo" viewBox="0 0 1180 704" preserveAspectRatio="xMidYMid meet"></svg>
+    </div>
+    <div class="panel grow">
+      <div class="tabs" data-group="stream">
+        <button class="tab active" data-tab="alerts">Security alerts</button>
+        <button class="tab" data-tab="flows">Enforcement decisions</button>
+        <button class="tab" data-tab="scenario">Scenario log</button>
+        <button class="tab" data-tab="soar">Response actions</button>
+      </div>
+      <div class="tabpane active" id="pane-alerts"><table class="grid"><thead><tr><th>Time</th><th>Sev</th><th>Detection</th><th>ATT&amp;CK</th><th>Zone</th><th>Detail</th></tr></thead><tbody id="tb-alerts"></tbody></table></div>
+      <div class="tabpane" id="pane-flows"><table class="grid"><thead><tr><th>Time</th><th>Action</th><th>Source</th><th>Destination</th><th>Service</th><th>Rule</th><th>Conduit</th><th>Reason</th></tr></thead><tbody id="tb-flows"></tbody></table></div>
+      <div class="tabpane" id="pane-scenario"><div id="scenario-log" class="scen-log"></div></div>
+      <div class="tabpane" id="pane-soar"><table class="grid"><thead><tr><th>Time</th><th>Playbook</th><th>Tier</th><th>Action</th><th>Target</th><th>Status</th></tr></thead><tbody id="tb-soar"></tbody></table></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: telemetry + zero trust -->
+  <section class="col right">
+    <div class="panel">
+      <div class="panel-head"><h2>Process telemetry (SCADA view, real Modbus polls)</h2></div>
+      <div id="tele" class="tele"></div>
+      <div class="safety-row" id="safety-row"></div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h2>AGV fleet &amp; IIoT pipeline</h2></div>
+      <div class="agv-wrap"><canvas id="agv" width="300" height="150"></canvas>
+        <div class="pipe" id="pipe"></div>
+      </div>
+    </div>
+    <div class="panel grow">
+      <div class="panel-head"><h2>Zero Trust &mdash; OT PDP decisions &amp; JIT grants</h2></div>
+      <div id="zt" class="zt"></div>
+    </div>
+  </section>
+</main>
+
+<section class="bottom panel">
+  <div class="tabs" data-group="bottom">
+    <button class="tab active" data-tab="cm">Continuous compliance (CM-01&ndash;CM-21)</button>
+    <button class="tab" data-tab="kpi">KPIs &amp; KRIs</button>
+    <button class="tab" data-tab="lx">Legacy exception registry</button>
+    <button class="tab" data-tab="fw">Firewall rule bases</button>
+    <button class="tab" data-tab="audit">Evidence log</button>
+    <button class="tab" data-tab="ports">Network attachment points</button>
+  </div>
+  <div class="tabpane active" id="pane-cm"><div id="cm-grid" class="cm-grid"></div></div>
+  <div class="tabpane" id="pane-kpi"><div class="two"><div><h3>Key performance indicators</h3><table class="grid"><tbody id="tb-kpi"></tbody></table></div><div><h3>Key risk indicators</h3><table class="grid"><tbody id="tb-kri"></tbody></table></div></div></div>
+  <div class="tabpane" id="pane-lx"><table class="grid"><thead><tr><th>ID</th><th>Asset</th><th>Requirement not met</th><th>Class</th><th>Inherent</th><th>Residual</th><th>Expires</th><th>Compensating controls</th></tr></thead><tbody id="tb-lx"></tbody></table></div>
+  <div class="tabpane" id="pane-fw"><div id="fw-tables" class="two"></div></div>
+  <div class="tabpane" id="pane-audit">
+    <div class="btn-row"><button class="btn" id="btn-verify">Verify hash chain</button><a class="btn" href="#" id="btn-export">Export evidence bundle (JSON)</a><span id="verify-out" class="mono"></span></div>
+    <table class="grid"><thead><tr><th>#</th><th>Time</th><th>Category</th><th>Action</th><th>Actor</th><th>Outcome</th><th>Controls</th><th>Rules</th><th>EV</th><th>Hash</th></tr></thead><tbody id="tb-audit"></tbody></table>
+  </div>
+  <div class="tabpane" id="pane-ports"><table class="grid"><thead><tr><th>Switch port (NAC-bound identity)</th><th>Source IP</th><th>Local TCP port</th><th>Try it</th></tr></thead><tbody id="tb-ports"></tbody></table></div>
+</section>
+
+<script src="assets/replay.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

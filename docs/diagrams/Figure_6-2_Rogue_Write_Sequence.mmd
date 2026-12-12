@@ -1,0 +1,25 @@
+%% Figure 6.2 - What happens to one rogue Modbus write (scenario S2) inside the running program
+%% Open in Draw.io: Arrange > Insert > Mermaid.
+sequenceDiagram
+  autonumber
+  participant HMI as HMI BIW-1<br/>10.20.1.21 (Z2-BIW)<br/>compromised
+  participant ATT as Attachment<br/>server :15021
+  participant ENG as Engine and<br/>fabric
+  participant CFW as Cell firewall<br/>CFW-BIW
+  participant PLC as PLC-BIW-01<br/>(Z1-BIW-01)
+  participant IDS as NIDS
+  participant SOAR as SOAR
+  participant AUD as Evidence<br/>log
+  HMI->>ATT: Modbus/TCP frame<br/>FC 0x06 write 1950 (19.50 kA)
+  ATT->>ENG: parsed request<br/>unit 1, FC 0x06, address 0
+  ENG->>ENG: Z2-BIW to Z1-BIW-01<br/>= conduit C-10
+  ENG->>CFW: inspect(request)
+  CFW-->>ENG: DENY CFW-BIW-DEFAULT<br/>(HMI: reads, operator coils)
+  ENG-->>ATT: exception 86 0A
+  ATT-->>HMI: exception frame<br/>(PLC never sees the write)
+  ENG->>IDS: verdict
+  IDS->>AUD: NIDS-03 alert<br/>(T1692.001, T0836)
+  IDS->>SOAR: route alert
+  SOAR->>SOAR: Level 1 target:<br/>automation refused
+  SOAR->>AUD: Tier D task<br/>(people decide)
+  Note over HMI,AUD: Dashboard: red dot stops at Z1-BIW-01 (CFW-BIW-DEFAULT), alert row, human-decision card

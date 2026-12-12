@@ -1,0 +1,69 @@
+%% Figure 6.1 - Software architecture of the Zero Trust IT/OT Cyber Range
+%% Each box is a Python module (cyberrange/*.py) or a client; arrows are calls or data flows at run time.
+%% Open in Draw.io: Arrange > Insert > Mermaid.
+flowchart TB
+  classDef ui fill:#1f3864,stroke:#1f3864,color:#ffffff
+  classDef core fill:#2e4a7a,stroke:#1f3864,color:#ffffff
+  classDef enf fill:#ee6c4d,stroke:#b5462b,color:#ffffff
+  classDef plant fill:#ffd166,stroke:#c9a227,color:#1a1a1a
+  classDef id fill:#9cc3dc,stroke:#4a6f8a,color:#0b2533
+  classDef data fill:#e0f7fa,stroke:#4a6f8a,color:#0b2533
+  classDef ev fill:#a7c957,stroke:#6a8e23,color:#1a1a1a
+ 
+  UI["Browser dashboard<br/>(static/)"]
+  TOOL["External Modbus/TCP<br/>tools"]
+  API["server.py<br/>REST + WebSocket"]
+  SCN["scenarios.py<br/>14 scenarios"]
+  ENG["engine.py<br/>real-time loops"]
+  PDP["policy.py<br/>OT PDP, PAM, JIT"]
+  IDY["identity.py<br/>users, devices, FIDO2"]
+  ATT["Attachment servers<br/>TCP :15020-15026"]
+  FAB["network.py fabric<br/>conduits, AD-9"]
+  FWAB["IDMZ firewalls<br/>A and B"]
+  CFW["Cell firewalls<br/>Modbus DPI, JIT, VP"]
+  PLC["PLCs<br/>(Levels 1-0)"]
+  SIS["Safety PLCs<br/>(independent)"]
+  SENS["AGVs and<br/>IIoT sensors"]
+  PKI["pki.py<br/>three CAs"]
+  BRK["broker.py<br/>IIoT data path"]
+  CLD["cloud.py<br/>Google Cloud model"]
+  IDS["ids.py<br/>detection"]
+  SOAR["soar.py<br/>response, safety guard"]
+  CMP["compliance.py<br/>CM-01 to CM-21"]
+  AUD["audit.py<br/>evidence hash chain"]
+ 
+  UI <-->|"HTTP + WebSocket"| API
+  API --> SCN
+  API --> ENG
+  TOOL -->|"Modbus/TCP frames"| ATT
+  SCN -->|"real frames"| ATT
+  ENG -->|"SCADA polls"| ATT
+  SCN -->|"log-ons, work orders"| PDP
+  PDP --> IDY
+  ATT --> FAB
+  FAB --> FWAB
+  FAB --> CFW
+  PDP -->|"B-7"| FWAB
+  PDP -->|"JIT rule"| CFW
+  CFW -->|"permitted PDU only"| PLC
+  PLC -->|"status only, C-11"| SIS
+  SENS --> BRK
+  PKI -->|"X.509 identities"| BRK
+  BRK -->|"C-13, then C-5"| CLD
+  FWAB -->|"verdicts"| IDS
+  CFW -->|"verdicts"| IDS
+  BRK -->|"quarantine events"| IDS
+  CLD -->|"CD-01 to CD-10"| IDS
+  IDS --> SOAR
+  ENG --> CMP
+  SOAR --> AUD
+  CMP --> AUD
+  IDS --> AUD
+ 
+  class UI,TOOL ui
+  class API,SCN,ENG core
+  class ATT,FAB,FWAB,CFW enf
+  class PLC,SIS,SENS plant
+  class PDP,IDY,PKI id
+  class BRK,CLD data
+  class IDS,SOAR,CMP,AUD ev

@@ -1,0 +1,103 @@
+%% Figure 4.3 - Continuous compliance automation and audit governance lifecycle
+%% Editable source of the figure in section 4.11. Open in Draw.io: Arrange > Insert > Mermaid.
+flowchart TB
+  classDef req fill:#1f3864,stroke:#1f3864,color:#ffffff
+  classDef prev fill:#e0f7fa,stroke:#4a6f8a,color:#0b2533
+  classDef det fill:#9cc3dc,stroke:#4a6f8a,color:#0b2533
+  classDef dec fill:#ee6c4d,stroke:#b5462b,color:#ffffff
+  classDef ot fill:#f1f8e9,stroke:#558b2f,color:#1a1a1a
+  classDef gov fill:#2e4a7a,stroke:#1f3864,color:#ffffff
+  classDef exc fill:#ffd166,stroke:#c9a227,color:#1a1a1a
+ 
+  subgraph S1["1 OBLIGATIONS AND REQUIREMENTS"]
+    FW["Frameworks<br/>NIST CSF 2.0 Manufacturing Profile,<br/>ISA/IEC 62443, ISO/IEC 27001,<br/>CSA CCM v4, jurisdiction overlays"]
+    UCF["Unified control framework<br/>common controls XW-01 to XW-28<br/>Statement of Applicability,<br/>zone and conduit SL-T"]
+    RAP["Risk appetite and tolerances<br/>RT-1 to RT-6"]
+  end
+  subgraph S2["2 PREVENT - non-compliant change cannot be deployed"]
+    P1["GCP policy as code<br/>Org Policy OP-01 to OP-22,<br/>deny policies, service perimeters"]
+    P2["IaC pipeline gates<br/>static scan, policy tests,<br/>plan validation, two-person review"]
+    P3["OT change control<br/>OT-CAB, management of change,<br/>monitor then enforce"]
+    P4["Procurement rule<br/>IEC 62443-4-2 at zone SL-T,<br/>acceptance testing"]
+  end
+  subgraph S3["3 DETECT - automated drift and control monitoring"]
+    D1["Cloud posture management<br/>SCC findings, asset change feed,<br/>drift from code"]
+    D2["Identity and access telemetry<br/>IdP, PAM, certificates"]
+    D3["OT drift detection - passive only<br/>logic comparison, firewall configuration,<br/>NIDS baselines, allowlisting, NAC,<br/>exception control checks"]
+  end
+  subgraph S4["4 EVIDENCE AND CONTINUOUS COMPLIANCE DASHBOARDS"]
+    EV[("Evidence catalogue<br/>EV-01 to EV-12<br/>locked retention")]
+    SIEM[("Google SecOps SIEM<br/>events tagged with control ID,<br/>zone, data class, exception ID")]
+    DASH["Compliance dashboards<br/>rules CM-01 to CM-21<br/>by framework, zone and attribute"]
+  end
+  subgraph S5["5 AUDIT AND ASSURANCE"]
+    IA["Internal audit AU-02 and<br/>62443 SL-A assessment AU-03<br/>safe methods in OT"]
+    EA["External assurance<br/>ISO/IEC 27001 certification AU-06,<br/>provider review AU-05,<br/>technical testing AU-07"]
+    SV["Supplier and vendor<br/>verification AU-10"]
+    NC{"Nonconformity?"}
+    CAP["Corrective action plan<br/>root cause, owner, date<br/>major: closed in 90 days"]
+  end
+  subgraph S6["6 GOVERN AND DECIDE"]
+    ARB["Architecture Review Board<br/>monthly metrics,<br/>quarterly exception review"]
+    ESRC["Executive Security and<br/>Risk Committee<br/>quarterly management review"]
+    BRC["Board risk committee<br/>semi-annual"]
+  end
+  Q1{"Rule failed<br/>or drift found?"}
+  Q2{"Where does the<br/>fix take effect?"}
+  AUTO["Automated remediation<br/>Tier A and B: IT, cloud, IDMZ<br/>re-apply from code, revoke, block"]
+  HUM["Human decision<br/>Tier C and D: Level 3 and below<br/>OT SOC, Shift Supervisor,<br/>Controls Engineer"]
+  Q3{"Can the requirement<br/>be met directly?"}
+  CHG["Corrective change<br/>through IT-CAB or OT-CAB"]
+  VER["Verify closure<br/>retest, lab result or<br/>passive observation"]
+  LX["Legacy exception<br/>compensating controls verified,<br/>owner, expiry 12 months maximum,<br/>daily control check CM-14, exit plan"]
+  Q4{"Residual risk<br/>rating?"}
+  FB(["Feedback into step 1<br/>updated appetite, scope, resources,<br/>standards and common controls"])
+ 
+  FW --> UCF
+  RAP --> UCF
+  UCF --> P1 & P2 & P3 & P4
+  UCF --> D2
+  P1 --> D1
+  P2 --> D1
+  P3 --> D3
+  P4 --> D3
+  D1 --> SIEM
+  D2 --> SIEM
+  D3 -->|"C-15 one-way"| SIEM
+  SIEM --> EV
+  SIEM --> DASH
+  DASH --> Q1
+  Q1 -->|"No - conformance recorded"| EV
+  Q1 -->|"Yes"| Q2
+  Q2 -->|"IT, cloud, IDMZ"| AUTO
+  Q2 -->|"Level 3 and below"| HUM
+  AUTO --> Q3
+  HUM --> Q3
+  Q3 -->|"Yes"| CHG
+  Q3 -->|"No - legacy constraint"| LX
+  CHG --> VER
+  LX --> Q4
+  EV --> IA
+  EV --> EA
+  IA --> NC
+  EA --> NC
+  SV --> NC
+  NC -->|"Yes"| CAP
+  CAP --> CHG
+  NC -->|"No"| ARB
+  VER -->|"closure reported"| ARB
+  Q4 -->|"Low or Medium"| ARB
+  Q4 -->|"High or safety-relevant"| ESRC
+  DASH -->|"monthly report"| ARB
+  ARB --> ESRC --> BRC
+  ARB -->|"standards and control updates"| FB
+  ESRC -->|"scope and resources"| FB
+  BRC -->|"approved appetite"| FB
+ 
+  class FW,UCF,RAP req
+  class P1,P2,P3,P4,CAP,CHG,VER,AUTO prev
+  class D1,D2,D3,EV,SIEM,DASH,IA,EA,SV det
+  class NC,Q1,Q2,Q3,Q4 dec
+  class HUM ot
+  class ARB,ESRC,BRC,FB gov
+  class LX exc

@@ -1,0 +1,91 @@
+%% Figure 2.3 - ISA/IEC 62443 zones, conduits and target security levels (SL-T)
+%% Editable source of the figure in section 2.13. Open in Draw.io: Arrange > Insert > Mermaid.
+%% Colours: grey = no SL (untrusted); yellow = SL 2 / SL-eq 2; orange = SL 3 / SL-eq 3; red = SL 4 / SL-eq 4.
+%% Line styles: thin = conduit with identifier and target SL; thick = level-4 conduit; dotted = monitoring conduit.
+flowchart TB
+  classDef none fill:#e0e0e0,stroke:#7f7f7f,color:#1a1a1a
+  classDef sl2 fill:#ffd166,stroke:#c9a227,color:#1a1a1a
+  classDef sl3 fill:#ee6c4d,stroke:#b5462b,color:#ffffff
+  classDef sl4 fill:#c1121f,stroke:#7a0b13,color:#ffffff
+ 
+  subgraph L5["LEVEL 5 - EXTERNAL AND GOOGLE CLOUD - SL-equivalents"]
+    Z5EXT["Z5-EXT<br/>vendors, suppliers, internet<br/>untrusted - no SL"]
+    subgraph GCP["Z5-GCP - service perimeters as zones - AD-14"]
+      EDGE["Z5-GCP-EDGE<br/>internet edge<br/>SL-eq 3"]
+      GIP["Z5-GCP-IP sp-ip<br/>design IP, tier 4-D<br/>SL-eq 4 on IAC, DC, RDF"]
+      GML["Z5-GCP-ML sp-ml<br/>models, tier 4-M<br/>SL-eq 3"]
+      GSEC["Z5-GCP-SEC and MGMT<br/>logging, SIEM, pipeline<br/>SL-eq 3"]
+      GNET["Z5-GCP-NET<br/>routing VPC, API endpoint<br/>SL-eq 3"]
+      GIIOT["Z5-GCP-IIOT sp-iiot<br/>telemetry, Level 3 data<br/>SL-eq 2"]
+    end
+  end
+  subgraph L4["LEVEL 4 - CORPORATE IT - SL-equivalents"]
+    CORP["Z4-CORP<br/>ERP, users, IT services<br/>SL-eq 2"]
+    Z4IP["Z4-IP enclave<br/>PLM and CAD vault<br/>SL-eq 4 on IAC, DC, RDF"]
+  end
+  subgraph L35["LEVEL 3.5 - INDUSTRIAL DMZ - no pass-through"]
+    RA["Z3.5-RA<br/>PAM gateway<br/>SL 3"]
+    DATA["Z3.5-DATA<br/>brokers, historian replica<br/>SL 3"]
+    XFER["Z3.5-XFER<br/>file transfer, scanning<br/>SL 3"]
+  end
+  subgraph L3["LEVEL 3 - SITE OPERATIONS"]
+    FLEET["Z3-FLEET<br/>AGV fleet manager<br/>SL 2"]
+    ENG["Z3-ENG<br/>engineering, logic repository<br/>SL 3"]
+    OPS["Z3-OPS<br/>MES, historian, edge inference<br/>SL 2"]
+    SEC["Z3-SEC<br/>OT PDP, directory, CA, vault<br/>SL 3"]
+    OOB["ZM-OOB<br/>out-of-band monitoring<br/>SL 3"]
+  end
+  subgraph L2["LEVEL 2 - AREA SUPERVISORY"]
+    AREA["Z2-area x4<br/>Press, Body-in-White,<br/>Paint, Final Assembly<br/>SL 2"]
+  end
+  subgraph L10["LEVELS 1 AND 0 - BASIC CONTROL AND PROCESS"]
+    IIOT["ZI-IIOT<br/>sensor overlay, edge gateways<br/>SL 2"]
+    AGV["ZW-AGV<br/>private wireless, vehicles<br/>SL 2"]
+    CELLS["Z1-cell standard<br/>legacy PLCs, robots<br/>SL 2"]
+    CELLC["Z1-cell critical<br/>BIW welding, Paint<br/>SL 3 on SI, RDF, RA"]
+    SAF["ZS-area safety zone<br/>safety PLCs, e-stops<br/>SL 4 on RDF"]
+  end
+ 
+  Z5EXT ==>|"C-18 SL-eq 4"| EDGE
+  EDGE ==>|"C-18"| GIP
+  GIP === GNET
+  GML --- GNET
+  GML ---|"CC-1, CC-2 SL-eq 3"| GIIOT
+  GNET --- GIIOT
+  GSEC -.-|"CC-3 logs"| GIIOT
+  GNET ---|"C-16, C-19 SL-eq 3"| CORP
+  GNET ===|"C-17 SL-eq 4"| Z4IP
+  GNET ---|"C-5, C-20 SL 3"| DATA
+  GNET ---|"C-21 SL 3"| XFER
+  Z5EXT ---|"C-1 SL 3"| RA
+  CORP ---|"C-2 SL 3"| RA
+  CORP ---|"C-6 SL 3"| DATA
+  CORP ---|"C-7 SL 3"| XFER
+  GSEC -.-|"C-15 SL 3"| SEC
+  RA ---|"C-3 SL 3<br/>only IDMZ-to-OT session"| ENG
+  DATA ---|"C-13 SL 3"| IIOT
+  DATA ---|"C-4, C-20 SL 3<br/>RDF 4 with data diode"| OPS
+  XFER ---|"C-7 SL 3 pull"| ENG
+  XFER ---|"C-21 SL 3 pull"| OPS
+  SEC -.-|"C-14 SL 3 mirror"| OOB
+  OPS ---|"C-8 SL 2"| AREA
+  OOB -.-|"C-14"| AREA
+  OOB -.-|"C-14"| CELLC
+  FLEET ---|"C-12 SL 2"| AGV
+  ENG ---|"C-9 SL 3<br/>JIT only"| CELLS
+  ENG ---|"C-9 SL 3<br/>JIT only"| CELLC
+  AREA ---|"C-10 SL 2"| CELLS
+  AREA ---|"C-10 SL 3"| CELLC
+  CELLC ===|"C-11 SL 4<br/>status out only"| SAF
+ 
+  class Z5EXT none
+  class GIIOT,CORP,FLEET,OPS,AREA,IIOT,AGV,CELLS sl2
+  class EDGE,GML,GSEC,GNET,RA,DATA,XFER,ENG,SEC,OOB,CELLC sl3
+  class GIP,Z4IP,SAF sl4
+  style L5 fill:#fdf2ff,stroke:#7b2cbf
+  style GCP fill:#eef6ff,stroke:#5c6b7a,stroke-dasharray:6 4
+  style L4 fill:#f4f4f4,stroke:#5c5c5c
+  style L35 fill:#fff4e6,stroke:#b5462b
+  style L3 fill:#f1f8e9,stroke:#558b2f
+  style L2 fill:#f1f8e9,stroke:#558b2f
+  style L10 fill:#f1f8e9,stroke:#558b2f
